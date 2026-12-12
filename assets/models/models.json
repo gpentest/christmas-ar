@@ -1,0 +1,16 @@
+{
+  "_aide": "Déclare ici les modèles .glb d'artistes. slot = hat | glasses. pose : voir le README. La licence et l'auteur s'affichent dans les crédits et sur les photos.",
+  "models": [
+    {
+      "id": "glasses-ipoly3d", "slot": "glasses", "file": "accessories/glasses-ipoly3d.glb",
+      "title": "LowPoly Glasses Pack (glasses3)", "author": "iPoly3D", "license": "CC0", "url": "https://opengameart.org/content/lowpoly-glasses-pack",
+      "pose": { "width": 0.98, "pivot": [0.5, 0.5, 1], "position": [0, 0.142, 0.415], "rotation": [0, 0, 0] }
+    },
+    {
+      "id": "hat-marustudio", "slot": "hat", "enabled": false, "file": "santa-hat.glb",
+      "title": "Free Xmas Hat", "author": "Maru Studio", "license": "CC BY 4.0", "url": "https://sketchfab.com/3d-models/free-xmas-hat-free-christmas-hat-4ae8ab450a2942acbb2395879e43df84",
+      "hide": ["Circle.002", "Sphere.002", "Sphere.003"],
+      "pose": { "width": 1.3, "pivot": [0.5, 0, 0.5], "position": [0, 0.40, -0.30], "rotation": [-17, 90, 0] }
+    }
+  ]
+}
