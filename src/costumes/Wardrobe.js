@@ -23,11 +23,12 @@ const V = new THREE.Vector3(), Q = new THREE.Quaternion();
 
 /** Penderie : construit les accessoires, gère leur visibilité, leurs réglages et leurs animations. */
 export class Wardrobe {
-  constructor(scene, face, pose, skin, loader) { Object.assign(this, { scene, face, pose, skin, loader }); this.slots = {}; this.grinch = new GrinchMode(); this.density = 1; this.swx = new Spring(44, 6, .5); this.swz = new Spring(44, 6, .4); }
+  constructor(scene, face, pose, skin, loader) { Object.assign(this, { scene, face, pose, skin, loader }); this.slots = {}; this.grinch = new GrinchMode(); this.density = 1; this.swx = new Spring(44, 6, .5); this.swz = new Spring(44, 6, .4);
+    this.outfit = new THREE.Group(); this.outfitInner = new THREE.Group(); this.outfit.add(this.outfitInner); scene.head.add(this.outfit); this.allAdjust = NEUTRAL(); this.adjust('all', {}); }
   slot(id, object, field = null) {
     // support → réglage (taille, position) → humeur (mode grincheux) → modèle
     const tune = new THREE.Group(), mood = new THREE.Group(), p = PIVOT[id] || [0, 0, 0], fade = this.fades[id];
-    mood.add(object); const inner = new THREE.Group(); inner.position.set(-p[0], -p[1], -p[2]); inner.add(mood); tune.add(inner); tune.position.set(...p); tune.visible = false; this.scene.head.add(tune);
+    mood.add(object); const inner = new THREE.Group(); inner.position.set(-p[0], -p[1], -p[2]); inner.add(mood); tune.add(inner); tune.position.set(...p); tune.visible = false; this.outfitInner.add(tune);
     this.slots[id] = { id, tune, mood, object, field, fade, pivot: p, on: false, cur: 0, adjust: NEUTRAL(), source: 'code' }; return object;
   }
   /** Construction progressive : on rend la main au navigateur entre deux modèles. */
@@ -48,7 +49,9 @@ export class Wardrobe {
     for (let i = 0; i < steps.length; i++) { progress?.(steps[i][0], i / steps.length); await nextFrame(); steps[i][1](); } progress?.('prêt', 1);
   }
   wear(items) { for (const id in this.slots) this.slots[id].on = items.includes(id); this.items = items; }
-  adjust(id, a) { const s = this.slots[id]; if (!s) return; Object.assign(s.adjust, a); if (!s.tune) return; const v = s.adjust, r = Math.PI / 180; s.tune.position.set(s.pivot[0] + v.x, s.pivot[1] + v.y, s.pivot[2] + v.z); s.tune.scale.setScalar(v.s); s.tune.rotation.set(v.rx * r, v.ry * r, v.rz * r); }
+  adjust(id, a) {
+    if (id === 'all') { const v = Object.assign(this.allAdjust, a), r = Math.PI / 180, P = [0, .2, 0]; this.outfitInner.position.set(-P[0], -P[1], -P[2]); this.outfit.position.set(v.x + P[0], v.y + P[1], v.z + P[2]); this.outfit.scale.setScalar(v.s); this.outfit.rotation.set(v.rx * r, v.ry * r, v.rz * r); return; }
+    const s = this.slots[id]; if (!s) return; Object.assign(s.adjust, a); if (!s.tune) return; const v = s.adjust, r = Math.PI / 180; s.tune.position.set(s.pivot[0] + v.x, s.pivot[1] + v.y, s.pivot[2] + v.z); s.tune.scale.setScalar(v.s); s.tune.rotation.set(v.rx * r, v.ry * r, v.rz * r); }
   setHairColor(k) { const [, a, b] = HAIR_COLORS[k] || HAIR_COLORS.argent; this.hair.u.uRoot.value.set(a); this.hair.u.uTip.value.set(b); }
   setHatColor(k) { const c = new THREE.Color((HAT_COLORS[k] || HAT_COLORS.rouge)[1]), m = this.hat.cloth.material; m.color.copy(c); m.sheenColor.copy(c).lerp(new THREE.Color(0xffffff), .22); }
   /** Remplace un modèle en code par un GLB d'artiste (ou l'inverse). */
