@@ -9,8 +9,8 @@ export class GrinchMode {
   }
   apply(w, g) {
     const set = (f, v) => { if (f) for (const k in v) f.u[k].value = v[k]; };
-    set(w.beard, { uMess: g * .62, uDensity: lerp(1, .5, g), uGrow: lerp(1.2, .74, g), uGrinch: g });
-    set(w.moustache, { uMess: g * .45, uDensity: lerp(1, .7, g), uGrow: 1.2, uGrinch: g * .9 });
+    set(w.beard, { uMess: g * .5, uDensity: lerp(1, .62, g), uGrow: lerp(1.2, .78, g), uGrinch: g * .72 });
+    set(w.moustache, { uMess: g * .45, uDensity: lerp(1, .7, g), uGrow: 1.2, uGrinch: g * .62 });
     set(w.brows, { uMess: g * .5, uFrown: g, uGrow: 1.2, uGrinch: g });
     set(w.hair, { uMess: g * .42, uGrow: 1.2, uDensity: lerp(1, .8, g), uGrinch: g * .85 });
     set(w.lashes, { uFrown: 0, uGrow: 1.2, uWidth: 1 + g * .5 });

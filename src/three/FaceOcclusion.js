@@ -22,7 +22,7 @@ export class FaceOcclusion extends THREE.Group {
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(.27, .36, 1.1, 24), depth); neck.position.set(0, -.95, -.38);
     // Ombres douces reçues par la peau (bord du bonnet, lunettes).
     this.shadow = new THREE.Mesh(this.geometry, new THREE.ShadowMaterial({
-      opacity: .34, transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false,
+      opacity: .24, transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false,
     }));
     this.shadow.receiveShadow = true;
     mask.renderOrder = skull.renderOrder = jaw.renderOrder = neck.renderOrder = -40; this.shadow.renderOrder = -45;

@@ -16,7 +16,7 @@ export const COSTUMES = {
   grumpy: { name: 'Grincheux', items: ['hat', 'beard', 'moustache', 'brows', 'glasses'], grumpy: true },
   custom: { name: 'Sur mesure', items: ['hat', 'antlers', 'nose', 'holly'] },
 };
-export const HAT_COLORS = { rouge: ['Rouge Noël', 0xb5101c], sapin: ['Vert sapin', 0x0d5230], nuit: ['Bleu nuit', 0x16295e], or: ['Or', 0xb07a1c] };
+export const HAT_COLORS = { rouge: ['Rouge Noël', 0x9c0b16], sapin: ['Vert sapin', 0x0d5230], nuit: ['Bleu nuit', 0x16295e], or: ['Or', 0xb07a1c] };
 const PIVOT = { hat: [0, .5, -.3], glasses: [0, .142, .4], beard: [0, -.4, .2], moustache: [0, -.18, .38], brows: [0, .3, .3], hair: [0, .4, -.3], earrings: [0, -.1, -.14], holly: [-.3, .5, .3], nose: [0, -.07, .48], antlers: [0, .6, -.22], lashes: [0, .17, .25] };
 export const NEUTRAL = () => ({ x: 0, y: 0, z: 0, s: 1, rx: 0, ry: 0, rz: 0 });
 const V = new THREE.Vector3(), Q = new THREE.Quaternion();
@@ -53,7 +53,7 @@ export class Wardrobe {
     if (id === 'all') { const v = Object.assign(this.allAdjust, a), r = Math.PI / 180, P = [0, .2, 0]; this.outfitInner.position.set(-P[0], -P[1], -P[2]); this.outfit.position.set(v.x + P[0], v.y + P[1], v.z + P[2]); this.outfit.scale.setScalar(v.s); this.outfit.rotation.set(v.rx * r, v.ry * r, v.rz * r); return; }
     const s = this.slots[id]; if (!s) return; Object.assign(s.adjust, a); if (!s.tune) return; const v = s.adjust, r = Math.PI / 180; s.tune.position.set(s.pivot[0] + v.x, s.pivot[1] + v.y, s.pivot[2] + v.z); s.tune.scale.setScalar(v.s); s.tune.rotation.set(v.rx * r, v.ry * r, v.rz * r); }
   setHairColor(k) { const [, a, b] = HAIR_COLORS[k] || HAIR_COLORS.argent; this.hair.u.uRoot.value.set(a); this.hair.u.uTip.value.set(b); }
-  setHatColor(k) { const c = new THREE.Color((HAT_COLORS[k] || HAT_COLORS.rouge)[1]), m = this.hat.cloth.material; m.color.copy(c); m.sheenColor.copy(c).lerp(new THREE.Color(0xffffff), .22); }
+  setHatColor(k) { const c = new THREE.Color((HAT_COLORS[k] || HAT_COLORS.rouge)[1]), m = this.hat.cloth.material; m.color.copy(c); m.sheenColor.copy(c).lerp(new THREE.Color(0xff8060), .15); }
   /** Remplace un modèle en code par un GLB d'artiste (ou l'inverse). */
   async useModel(id, modelId) {
     const s = this.slots[id]; if (!modelId || modelId === 'code') { if (s.external) s.mood.remove(s.external); s.external = null; s.object.visible = true; s.source = 'code'; return; }

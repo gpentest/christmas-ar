@@ -24,7 +24,7 @@ export class SnowEffect extends THREE.Points {
           vec3 p = vec3((x-.5)*uView.x*1.06, (y-.5)*uView.y*1.1, mix(-9., 9., z));
           float size = mix(.045,.14,z) * (.6+.8*aSeed.w); if (z>.86) size *= 2.6;
           vK = z>.86 ? 0. : (z>.45 && aSeed.w>.5 ? (aSeed.w>.75?3.:2.) : 1.); vR = uT*(aSeed.w-.5)*1.5 + aSeed.x*6.;
-          vA = step(aSeed.w*.999, uLevel) * mix(.5,.92,z) * (z>.86?.42:1.) * smoothstep(0.,.06,1.-abs(y-.5)*2.+.02);
+          vA = step(aSeed.w*.999, uLevel) * mix(.5,.92,z) * (z>.86?.24:1.) * smoothstep(0.,.06,1.-abs(y-.5)*2.+.02);
           gl_Position = projectionMatrix*viewMatrix*vec4(p,1.); gl_PointSize = max(1.5, size/uView.y*uPxH*1.7);
         }`,
       fragmentShader: /* glsl */`uniform sampler2D uTex; varying float vA, vK, vR; void main(){ if(vA<.01) discard; vec2 q=gl_PointCoord-.5; float c=cos(vR), s=sin(vR); q=mat2(c,-s,s,c)*q*(vK>1.5?1.3:1.); if(max(abs(q.x),abs(q.y))>.5) discard; float a=texture2D(uTex, vec2((vK+q.x+.5)/4., q.y+.5)).a; gl_FragColor=vec4(.97,.985,1., a*vA); }`,

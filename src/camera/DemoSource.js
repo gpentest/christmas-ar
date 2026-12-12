@@ -33,7 +33,7 @@ export class DemoSource {
     const { face } = this, [c, x] = FaceSkin.canvas('#d99f78'), p = i => FaceSkin.xy(face, i); x.filter = 'blur(40px)';
     for (const i of [50, 280, 1]) { const [a, b] = p(i); x.fillStyle = 'rgba(214,92,74,.42)'; x.beginPath(); x.arc(a, b, i === 1 ? 45 : 85, 0, 7); x.fill(); }
     x.filter = 'blur(14px)'; x.fillStyle = 'rgba(120,60,40,.35)'; for (const e of [EYE_L, EYE_R]) { FaceSkin.poly(x, face, e, .35); x.fill(); }
-    x.filter = 'blur(2px)'; x.fillStyle = '#b9544c'; FaceSkin.poly(x, face, LIPS_OUT); x.fill(); x.fillStyle = '#3a0f10'; FaceSkin.poly(x, face, LIPS_IN); x.fill(); x.save(); FaceSkin.poly(x, face, LIPS_IN); x.clip(); const t = p(13); x.fillStyle = '#f7efe4'; x.fillRect(t[0] - 70, t[1] - 4, 140, 14); x.restore();
+    x.filter = 'blur(2px)'; x.fillStyle = '#b9544c'; FaceSkin.poly(x, face, LIPS_OUT); x.fill(); x.fillStyle = '#3a0f10'; FaceSkin.poly(x, face, LIPS_IN); x.fill(); x.save(); FaceSkin.poly(x, face, LIPS_IN); x.clip(); const t = p(13); x.fillStyle = '#f7efe4'; x.fillRect(t[0] - 90, t[1] - 30, 180, 44); x.restore();
     for (const [e, u, d, l, r] of [[EYE_R, 159, 145, 33, 133], [EYE_L, 386, 374, 362, 263]]) {
       x.filter = 'none'; const A = p(u), B = p(d), L = p(l), R = p(r), cx = (L[0] + R[0]) / 2, cy = (A[1] + B[1]) / 2, rr = Math.abs(B[1] - A[1]) * .62;
       x.save(); FaceSkin.poly(x, face, e, .02); x.clip(); x.fillStyle = '#f5efe8'; x.fillRect(L[0] - 20, cy - 60, R[0] - L[0] + 40, 120);

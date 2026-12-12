@@ -5,10 +5,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /** Studio photo : compte à rebours, capture haute résolution, cadres, téléchargement PNG. Rien n'est enregistré sans clic. */
 export class PhotoManager {
   constructor({ scene, sound, onCount, onFlash }) { Object.assign(this, { scene, sound, onCount, onFlash }); this.frame = 'gala'; this.raw = null; this.busy = false; }
-  async shoot({ height = 1440, mirror = true, credits = [], message = '' }) {
+  async shoot({ ready = null, height = 1440, mirror = true, credits = [], message = '' }) {
     if (this.busy) return null; this.busy = true;
     try {
       for (let n = 3; n > 0; n--) { this.onCount(n); this.sound.tick(); await wait(1000); } this.onCount(0);
+      // Si le visage vient d'être perdu, on lui laisse un instant pour revenir plutôt que de rater la photo.
+      for (let i = 0; ready && !ready() && i < 25; i++) await wait(80);
       const c = this.scene.capture(height); this.sound.shutter(); this.onFlash();
       const raw = document.createElement('canvas'); raw.width = c.width; raw.height = c.height; const x = raw.getContext('2d');
       if (mirror) { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(c, 0, 0);

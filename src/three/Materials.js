@@ -36,7 +36,7 @@ export function fadeable(mat, fade) {
   mat.customProgramCacheKey = () => 'fade'; return mat;
 }
 export const mats = {
-  cloth: (color, fade) => fadeable(new THREE.MeshPhysicalMaterial({ color, roughness: .92, metalness: 0, normalMap: textures.felt(), normalScale: new THREE.Vector2(.75, .75), sheen: 1, sheenRoughness: .42, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xff8a70), .35), side: THREE.DoubleSide, envMapIntensity: .55 }), fade),
+  cloth: (color, fade) => fadeable(new THREE.MeshPhysicalMaterial({ color, roughness: .92, metalness: 0, normalMap: textures.felt(), normalScale: new THREE.Vector2(1.15, 1.15), sheen: .45, sheenRoughness: .5, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xff6a50), .25), side: THREE.DoubleSide, envMapIntensity: .32 }), fade),
   gold: fade => fadeable(new THREE.MeshPhysicalMaterial({ color: 0xf0b552, metalness: 1, roughness: .2, clearcoat: .4, clearcoatRoughness: .15, envMapIntensity: 1.5 }), fade),
   gloss: (color, fade, rough = .16) => fadeable(new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .9 }), fade),
   matte: (color, fade, rough = .95) => fadeable(new THREE.MeshStandardMaterial({ color, roughness: rough, envMapIntensity: .5 }), fade),

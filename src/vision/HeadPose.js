@@ -21,7 +21,7 @@ export class HeadPose {
     this.deltaData = new Float32Array(face.count * 4);
     this.deltaTex = new THREE.DataTexture(this.deltaData, face.count, 1, THREE.RGBAFormat, THREE.FloatType);
     this.deltaTex.needsUpdate = true;
-    this.presence = 0; this.seen = false; this.lost = 1e3; this.quality = 0; this.distanceCm = 0;
+    this.presence = 0; this.seen = false; this.misses = 0; this.lost = 1e3; this.quality = 0; this.distanceCm = 0;
     this.angular = new THREE.Vector3(); this.linear = new THREE.Vector3();
     this.euler = new THREE.Euler();
     this.fx = new OneEuro(1.6, 1.1); this.fy = new OneEuro(1.6, 1.1); this.fs = new OneEuro(.9, .9);
@@ -29,8 +29,8 @@ export class HeadPose {
     this.last = 0;
   }
   ingest(lm, matrix, view, now) {
-    if (!lm) { this.seen = false; return; }
-    const dt = clamp((now - this.last) / 1000, .008, .1); this.last = now;
+    if (!lm) { this.seen = false; this.misses++; return; } this.misses = 0;
+    const dt = clamp((now - this.last) / 1000, .008, .5); this.last = now;
     const fresh = this.lost > .35; this.lost = 0; this.seen = true;
     const { pos, count } = this.face;
 
@@ -39,7 +39,7 @@ export class HeadPose {
     M.fromArray(matrix); M.decompose(T, Q, S);
     if (T.lengthSq() > 1) Q.premultiply(Q2.setFromUnitVectors(V.copy(T).normalize(), BACK));
     this.distanceCm = Math.abs(T.z);
-    const prevQ = Q2.copy(this.quaternion);
+    const prevQ = this._pq ||= new THREE.Quaternion(); prevQ.copy(this.quaternion);
     if (fresh) { this.quaternion.copy(Q); this.qSpeed = 0; this.angular.set(0, 0, 0); this.linear.set(0, 0, 0); for (const f of [this.fx, this.fy, this.fs]) f.reset(); }
     else {
       const speed = this.quaternion.angleTo(Q) / dt;
@@ -77,7 +77,7 @@ export class HeadPose {
     }
 
     // 3. Déformation de la peau dans le repère (lissé) de la tête : la barbe colle au vrai visage.
-    const zOff = oz - s * mz, inv = Q2.copy(this.quaternion).invert(), a = fresh ? 1 : damp(dt, .028), d = this.deltaData;
+    const zOff = oz - s * mz, inv = Q2.copy(this.quaternion).invert(), d = this.deltaData, a = fresh ? 1 : damp(dt, .028);
     for (let i = 0; i < count; i++) {
       const p = lm[i];
       this.videoUv[i * 2] = p.x; this.videoUv[i * 2 + 1] = 1 - p.y;
@@ -96,8 +96,8 @@ export class HeadPose {
   /** À chaque image affichée : disparition et réapparition progressives. */
   update(dt) {
     if (!this.seen) { this.lost += dt; this.angular.multiplyScalar(.9); this.linear.multiplyScalar(.9); if (this.lost > .3) this.quality *= .9; }
-    const target = this.lost < .3 ? 1 : 0; // 300 ms de tolérance avant de commencer à masquer
-    this.presence = clamp(this.presence + (target > this.presence ? dt / .45 : target < this.presence ? -dt / .3 : 0));
+    const target = this.lost < .3 && this.misses < 3 ? 1 : 0; // tolérance : deux détections manquées ou 300 ms
+    this.presence = clamp(this.presence + (target > this.presence ? dt / .45 : target < this.presence ? -dt / .18 : 0));
   }
   get delta() { return this.deltaTex; }
   localPoint(i, out) { return out.fromArray(this.local, i * 3); }

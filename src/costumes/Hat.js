@@ -35,7 +35,7 @@ function normalsOf(pos, index) { const g = new THREE.BufferGeometry(); g.setAttr
 
 /** Bonnet de Noël original, modélisé en code : feutre PBR, fourrure en mèches, pompon, pointe animée. */
 export class Hat extends THREE.Group {
-  constructor(fade, { color = 0xb5101c, holly = false } = {}) {
+  constructor(fade, { color = 0x9c0b16, holly = false } = {}) {
     super(); this.fade = fade;
     this.position.set(0, .435, -.30); this.rotation.x = -.15; this.base = this.position.clone();
     const index = []; for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) { const a = i * (SEG + 1) + j, b = a + SEG + 1; index.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -54,20 +54,20 @@ export class Hat extends THREE.Group {
     const R = rng(11), TUBE = .074, core = new THREE.TorusGeometry(1, 1, 14, 64), cp = core.attributes.position;
     const ring = (a, b) => { const w = 1 + .07 * Math.sin(a * 5) + .05 * Math.sin(a * 11 + 1), r = TUBE * w; return [Math.cos(a) * (RX + .012 + Math.cos(b) * r), .015 + Math.sin(b) * r * 1.22, Math.sin(a) * (RZ + .012 + Math.cos(b) * r)]; };
     for (let i = 0, v = 0; i <= 14; i++) for (let j = 0; j <= 64; j++, v++) cp.setXYZ(v, ...ring(j / 64 * Math.PI * 2, i / 14 * Math.PI * 2)); core.computeVertexNormals();
-    this.brim = new THREE.Mesh(core, mats.matte(0xd9d3ca, fade)); this.brim.castShadow = true; this.brim.material.side = THREE.DoubleSide;
+    this.brim = new THREE.Mesh(core, mats.matte(0xcdc7be, fade)); this.brim.castShadow = true; this.brim.material.side = THREE.DoubleSide;
     const fur = [];
     for (let i = 0; i < 9500; i++) {
       const a = R() * Math.PI * 2, b = R() * Math.PI * 2; if (Math.cos(b) < -.55) continue;
       const p = ring(a, b), n = [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)], cl = noise2(a * 9, b * 3) * 6.28;
-      fur.push(tuft(p, n, .058 + R() * .05, [Math.cos(cl) * .55 + (R() - .5) * .7, -.32 + Math.sin(cl) * .4, (R() - .5) * .8], .0052 + R() * .0035, R()));
+      fur.push(tuft(p, n, .058 + R() * .05, [Math.cos(cl) * .75 + (R() - .5) * .9, -.42 + Math.sin(cl) * .6, (R() - .5) * .7], .0052 + R() * .0035, R()));
     }
-    this.brimFur = new StrandField(fur, { root: 0xa9a39a, ao: .5, spec: .05, alt: 0xb7bda0, alt2: 0x9aa08c });
+    this.brimFur = new StrandField(fur, { root: 0xd0cac0, ao: .55, spec: .05, alt: 0xb7bda0, alt2: 0x9aa08c });
     // Pompon
-    this.pom = new THREE.Group(); const pc = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 16), mats.matte(0xd9d3ca, fade)); pc.castShadow = true;
+    this.pom = new THREE.Group(); const pc = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 16), mats.matte(0xcdc7be, fade)); pc.castShadow = true;
     const pf = []; for (let i = 0; i < 4200; i++) { const z = R() * 2 - 1, a = R() * 6.283, s = Math.sqrt(1 - z * z), n = [s * Math.cos(a), z, s * Math.sin(a)]; pf.push(tuft(n.map(v => v * .085), n, .062 + R() * .035, [(R() - .5) * .5, -.12 + (R() - .5) * .5, (R() - .5) * .5], .005 + R() * .0035, R())); }
-    this.pomFur = new StrandField(pf, { root: 0x9f998f, ao: .45, spec: .05, alt: 0xb7bda0, alt2: 0x9aa08c }); this.pom.add(pc, this.pomFur);
+    this.pomFur = new StrandField(pf, { root: 0xc8c2b8, ao: .5, spec: .05, alt: 0xb7bda0, alt2: 0x9aa08c }); this.pom.add(pc, this.pomFur);
     this.body.add(this.brim, this.brimFur, this.pom);
-    this.holly = new Holly(fade); this.holly.position.set(-.30, .055, .575); this.holly.rotation.set(-.15, -.42, .15); this.holly.visible = holly; this.body.add(this.holly);
+    this.holly = new Holly(fade); this.holly.position.set(-.33, .075, .735); this.holly.rotation.set(-.15, -.42, .15); this.holly.visible = holly; this.body.add(this.holly);
     this.sx = new Spring(52, 5, 1.4); this.sz = new Spring(52, 5, 1.2); this.fields = [this.brimFur, this.pomFur];
   }
   update(dt, pose, g) {
@@ -76,7 +76,7 @@ export class Hat extends THREE.Group {
     m[0] = g; m[1] = sx * h; m[2] = sz * h;
     const [b, t0, t1, t2] = this.tips, p = this.pom.position; p.copy(b).addScaledVector(t0, m[0]).addScaledVector(t1, m[1]).addScaledVector(t2, m[2]); p.y -= .05; p.x += .02;
     this.body.scale.setScalar(1 + .05 * g); this.body.rotation.z = -.10 * g; this.body.rotation.x = .07 * g; this.body.position.y = -.035 * g;
-    for (const f of this.fields) { f.u.uFade.value = this.fade.value; f.u.uMess.value = g * .45; f.u.uGrinch.value = g * .45; }
+    for (const f of this.fields) { f.u.uFade.value = this.fade.value; f.u.uMess.value = g * .28; f.u.uGrinch.value = g * .45; }
     this.pomFur.u.uSway.value.set(-sx * .25, 0, -sz * .25);
   }
   setDensity(d) { for (const f of this.fields) f.setDensity(d); }
@@ -85,7 +85,7 @@ export class Hat extends THREE.Group {
 /** Petite mèche courbe. */
 export function tuft(p, n, len, bend, width, tint, m = 5) {
   const pts = []; let [x, y, z] = p, d = [...n]; const s = len / (m - 1);
-  for (let k = 0; k < m; k++) { pts.push(x, y, z); const t = (k + 1) / m; const e = n.map((v, i) => v + bend[i] * t * 1.8), l = Math.hypot(...e) || 1; d = e.map(v => v / l); x += d[0] * s; y += d[1] * s; z += d[2] * s; }
+  for (let k = 0; k < m; k++) { pts.push(x, y, z); const t = (k + 1) / m; const e = n.map((v, i) => v + bend[i] * (.55 + t * 1.7)), l = Math.hypot(...e) || 1; d = e.map(v => v / l); x += d[0] * s; y += d[1] * s; z += d[2] * s; }
   return { pts, n, width, len, tint };
 }
 

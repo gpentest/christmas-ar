@@ -26,7 +26,9 @@ void main(){
   p += d;
   #endif
   float L = aLen.x, t2 = t*t;
-  p += uGrav * t2 * L;
+  vec3 gr = uGrav * t2 * L;
+  if (gr.x*position.x < 0.) gr.x *= mix(1., .15, smoothstep(.25,.48,abs(position.x))); // les cheveux ne traversent pas la joue
+  p += gr;
   p += uSway * t2 * L;
   vec3 w = vec3(sin(r*91.7), cos(r*57.3), sin(r*37.1+1.7));
   p += w * uMess * L * t * (.55 + .45*sin(t*9. + r*40.));
@@ -62,7 +64,7 @@ void main(){
   vec3 base = mix(uRoot, uTip, smoothstep(0.,.7,vT)*.75 + vTint*.25);
   vec3 alt = mix(uAlt, uAlt2, step(.62, fract(vRand*13.7))) * mix(.55,1.1,vT);
   base = mix(base, alt, clamp(uGrinch*1.5 - fract(vRand*3.3)*.5, 0., 1.));
-  vec3 c = base * ao * (uAmb*(.8+.35*Nv.y) + uKeyCol*(dif + .16*(1.-abs(tl))) + uFlash*vec3(.7,.8,1.)) + uSpec*sp*uKeyCol*ao;
+  vec3 c = base * ao * (uAmb*(1.05+.35*Nv.y) + uKeyCol*(dif + .16*(1.-abs(tl))) + uFlash*vec3(.7,.8,1.)) + uSpec*sp*uKeyCol*ao;
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
 }`;

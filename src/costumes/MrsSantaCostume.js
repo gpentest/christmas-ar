@@ -34,15 +34,15 @@ export function makeHair() {
       lock([[x0, .56, .27 - u * .04], [s * (.20 + u * .13), .475 - u * .035, .292 - u * .05], [s * (.39 + u * .05), .34 - u * .05, .16 - u * .03], [s * .515, .13 - u * .06, -.02], [s * (.545 + u * .02), -.12 - u * .12, -.03], [s * .535, -.30 - u * .2, .0]], .026 + u * .01, 2.1, 40, .0056, s);
     }
   }
-  const f = new StrandField(list, { root: 0x9a938c, tip: 0xfdf8f0, ao: .55, spec: .30, alt: 0x567f28, alt2: 0x777d6b });
+  const f = new StrandField(list, { root: 0x9a938c, tip: 0xfdf8f0, ao: .55, spec: .16, alt: 0x567f28, alt2: 0x777d6b });
   f.sx = new Spring(38, 5, .35); f.sz = new Spring(38, 5, .3); return f;
 }
 /** Cils longs, attachés aux paupières suivies (ils clignent avec l'utilisateur). */
 export function makeLashes(face, pose) {
   const R = rng(3), list = [], lids = [[[33, 246, 161, 160, 159, 158, 157, 173], -1], [[263, 466, 388, 387, 386, 385, 384, 398], 1]];
   for (const [ids, s] of lids) for (let i = 0; i < 46; i++) {
-    const u = (i + R() * .6) / 46 * (ids.length - 1.01), k = Math.floor(u), f = u - k, A = face.point(ids[k]), B = face.point(ids[k + 1]), p = A.map((v, c) => lerp(v, B[c], f)), o = 1 - u / 7, len = lerp(.042, .085, o) * (.8 + R() * .3);
-    const pts = []; for (let j = 0; j < 6; j++) { const t = j / 5; pts.push(p[0] + s * (o - .35) * len * t * 1.05, p[1] + len * (t * t * .95 - t * .08), p[2] + .012 + len * .75 * Math.sin(t * 1.9)); }
+    const u = (i + R() * .6) / 46 * (ids.length - 1.01), k = Math.floor(u), f = u - k, A = face.point(ids[k]), B = face.point(ids[k + 1]), p = A.map((v, c) => lerp(v, B[c], f)), o = 1 - u / 7, len = lerp(.042, .068, o) * (.8 + R() * .3);
+    const pts = []; for (let j = 0; j < 6; j++) { const t = j / 5; pts.push(p[0] + s * (o - .35) * len * t * .8, p[1] + len * (t * t * .95 - t * .08), p[2] + .012 + len * .75 * Math.sin(t * 1.9)); }
     list.push({ pts, n: [0, .3, 1], bind: [ids[k], ids[k + 1], ids[k], 1 - f, f, 0], len, width: .0048, tint: .5 });
   }
   return new StrandField(list, { delta: pose.delta, root: 0x060403, tip: 0x140c0a, ao: 1, spec: .05, alt: 0x0a0d05, alt2: 0x0a0d05 });

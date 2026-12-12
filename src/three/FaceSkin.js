@@ -22,19 +22,18 @@ export class FaceSkin extends THREE.Mesh {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pose.local, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('uv', new THREE.BufferAttribute(face.uv, 2));
-    g.setAttribute('aVideo', new THREE.BufferAttribute(pose.videoUv, 2).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('aWarp', new THREE.BufferAttribute(FaceSkin.warp(face), 3));
     g.setIndex(new THREE.BufferAttribute(face.index, 1));
     const tex = c => { const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
     const mat = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false, side: THREE.DoubleSide,
       uniforms: {
-        uVideo: { value: null }, uLinear: { value: 0 }, uMasks: { value: tex(FaceSkin.masks(face)) }, uMakeup: { value: tex(FaceSkin.makeup(face)) }, uLines: { value: tex(FaceSkin.lines(face)) },
+        uVideo: { value: null }, uCover: { value: new THREE.Vector2(1, 1) }, uLinear: { value: 0 }, uMasks: { value: tex(FaceSkin.masks(face)) }, uMakeup: { value: tex(FaceSkin.makeup(face)) }, uLines: { value: tex(FaceSkin.lines(face)) },
         uGrinch: { value: 0 }, uJoy: { value: 0 }, uFlash: { value: 0 }, uHat: { value: 0 }, uBeard: { value: 0 }, uMake: { value: 0 }, uSkin: { value: 0 },
       },
       vertexShader: /* glsl */`
-        attribute vec2 aVideo; attribute vec3 aWarp; uniform float uSkin; varying vec2 vUv, vV;
-        void main(){ vUv = uv; vV = aVideo; gl_Position = projectionMatrix*modelViewMatrix*vec4(position + aWarp*uSkin, 1.); }`,
+        attribute vec3 aWarp; uniform float uSkin; uniform vec2 uCover; varying vec2 vUv, vV;
+        void main(){ vUv = uv; vec4 q = projectionMatrix*modelViewMatrix*vec4(position,1.); vV = q.xy/q.w*.5*uCover+.5; gl_Position = projectionMatrix*modelViewMatrix*vec4(position + aWarp*uSkin, 1.); }`,
       fragmentShader: /* glsl */`
         uniform sampler2D uVideo, uMasks, uMakeup, uLines; uniform float uLinear, uHat, uBeard, uMake, uSkin; varying vec2 vUv, vV;
         ${GRADE_GLSL}
@@ -50,7 +49,7 @@ export class FaceSkin extends THREE.Mesh {
           // Teint vert : remplacement de la chrominance, luminance d'origine conservée et contrastée.
           float k = clamp((l-.5)*1.12+.5, 0., 1.);
           vec3 green = mix(mix(vec3(.03,.09,.02), vec3(.36,.62,.16), smoothstep(0.,.55,k)), vec3(.80,.97,.52), smoothstep(.5,1.,k));
-          c = mix(c, green, m.r*uSkin*.9);
+          c = mix(c, green, m.r*uSkin*.84);
           c *= 1. - (1.-ln)*uSkin*.55*m.r;
           c *= 1. - m.g*uHat*.42;
           gl_FragColor = vec4(c,1.);
@@ -58,7 +57,7 @@ export class FaceSkin extends THREE.Mesh {
     });
     super(g, mat); this.renderOrder = -60; this.frustumCulled = false; this.u = mat.uniforms;
   }
-  update() { this.geometry.attributes.position.needsUpdate = true; this.geometry.attributes.aVideo.needsUpdate = true; }
+  update() { this.geometry.attributes.position.needsUpdate = true; }
 
   /** Déplacements qui accentuent la grimace ; nuls sur le contour pour rester raccord avec l'image. */
   static warp(face) {
@@ -109,7 +108,7 @@ export class FaceSkin extends THREE.Mesh {
     const [c, x] = FaceSkin.canvas();
     for (const i of [50, 280]) {
       const [a, b] = FaceSkin.xy(face, i), g = x.createRadialGradient(a, b, 4, a, b, 105);
-      g.addColorStop(0, 'rgba(255,120,125,.5)'); g.addColorStop(1, 'rgba(255,120,125,0)'); x.fillStyle = g; x.fillRect(a - 120, b - 120, 240, 240);
+      g.addColorStop(0, 'rgba(255,130,130,.34)'); g.addColorStop(1, 'rgba(255,120,125,0)'); x.fillStyle = g; x.fillRect(a - 120, b - 120, 240, 240);
     }
     x.filter = 'blur(9px)'; x.fillStyle = 'rgba(214,150,80,.55)';
     for (const [lid, up] of [[[33, 246, 161, 160, 159, 158, 157, 173, 133], [56, 28, 27, 29, 30, 247, 226]], [[263, 466, 388, 387, 386, 385, 384, 398, 362], [286, 258, 257, 259, 260, 467, 446]]]) {

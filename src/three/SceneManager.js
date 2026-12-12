@@ -35,6 +35,9 @@ export class SceneManager {
         ${GRADE_GLSL}
         void main(){
           vec2 q = (vUv-.5)*uCover+.5; vec4 v = texture2D(uVideo, q); vec3 c = v.rgb; if (uLinear > .5) c = pow(max(c,0.), vec3(1./2.2));
+          if (uAlphaMask > .5) { // mannequin : toile de fond peinte par le shader
+            vec2 k = vUv-vec2(.5,.56); vec3 back = mix(vec3(.115,.30,.225), vec3(.022,.078,.058), smoothstep(0.,.75,length(k*vec2(1.15,1.)))); c = mix(back, c, v.a);
+          }
           if (uBgOn > .001) {
             float m = v.a;
             if (uUseMask > .5) {
