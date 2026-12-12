@@ -1,0 +1,16 @@
+.loader-mark { width: 46px; height: 46px; background: var(--or); clip-path: polygon(50% 0, 59% 34%, 85% 15%, 66% 41%, 100% 50%, 66% 59%, 85% 85%, 59% 66%, 50% 100%, 41% 66%, 15% 85%, 34% 59%, 0 50%, 34% 41%, 15% 15%, 41% 34%); animation: tourne 5s linear infinite; }
+@keyframes tourne { to { rotate: 360deg; } }
+/* Une seule entrée orchestrée sur l'accueil */
+#home h1 span, #home .lead, #home .cta, #home .link, #home .privacy, #home .try { animation: monte .9s cubic-bezier(.2, .8, .2, 1) both; }
+#home h1 span:nth-child(2) { animation-delay: .1s; } #home .lead { animation-delay: .22s; } #home .cta { animation-delay: .32s; } #home .link, #home .privacy { animation-delay: .42s; } #home .try { animation-delay: .55s; }
+@keyframes monte { from { opacity: 0; translate: 0 26px; } }
+#cry { position: absolute; left: 0; right: 0; top: 9%; text-align: center; font: 700 clamp(2.6rem, 8vw, 6.4rem)/1 Fraunces, serif; font-style: italic; pointer-events: none !important; color: var(--neige); -webkit-text-stroke: .13em var(--rouge); paint-order: stroke fill; opacity: 0; }
+#cry.joy { animation: cri 2.6s cubic-bezier(.2, 1.5, .4, 1) both; } #cry.grumpy { -webkit-text-stroke-color: #1c2a10; color: #b9dd7a; animation: cri 2.2s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes cri { 0% { opacity: 0; scale: .4; rotate: -9deg; } 18% { opacity: 1; scale: 1; rotate: -3deg; } 78% { opacity: 1; scale: 1.03; rotate: -2deg; } 100% { opacity: 0; scale: 1.08; rotate: -2deg; } }
+#count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none !important; font: 600 min(46vh, 60vw)/1 Fraunces, serif; color: var(--neige); text-shadow: 0 10px 60px rgb(0 0 0 / .5); opacity: 0; } #count.on { animation: decompte 1s ease-out both; }
+@keyframes decompte { 0% { opacity: 0; scale: 1.35; } 20% { opacity: .92; scale: 1; } 80% { opacity: .85; } 100% { opacity: 0; scale: .9; } }
+#flash.on { animation: flash .55s ease-out; } @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+dialog[open] { animation: ouvre .3s cubic-bezier(.2, .8, .2, 1); } @keyframes ouvre { from { opacity: 0; translate: 0 16px; } }
+#panel { animation: glisse .32s cubic-bezier(.2, .8, .2, 1); } @keyframes glisse { from { opacity: 0; translate: 24px 0; } }
+body.shooting .top-left, body.shooting .top-right, body.shooting .dock-wrap, body.shooting #panel { opacity: 0; pointer-events: none; transition: opacity .25s; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } #flash.on { animation: none; } #cry.joy, #cry.grumpy { animation: none; opacity: 1; } #count.on { animation: none; opacity: .9; } }

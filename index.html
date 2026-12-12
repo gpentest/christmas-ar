@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Essayage de costumes de Noël en réalité augmentée, directement dans le navigateur.">
+<meta name="theme-color" content="#06140f">
+<title>Christmas AR Experience</title>
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/animations.css">
+<script src="src/boot.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/","@mediapipe/tasks-vision":"./vendor/mediapipe/vision_bundle.mjs"}}</script>
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-screen="loading">
+<svg hidden>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M9 7 3 17h6zM15 7l6 10h-6z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-scene" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.4"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></symbol>
+</svg>
+
+<video id="video" playsinline muted hidden></video>
+<canvas id="stage" aria-label="Vue en réalité augmentée"></canvas>
+<canvas id="debug" hidden></canvas>
+
+<div id="loader" role="status"><div class="loader-mark"></div><p id="loader-text">Préparation de l'atelier…</p><div class="loader-bar"><i id="loader-bar"></i></div></div>
+
+<main id="home" hidden>
+  <header class="home-top"><span class="brand"><svg class="star" viewBox="0 0 24 24"><path d="M12 0l2.2 8.1L20.5 3.5l-4.6 6.3L24 12l-8.1 2.2 4.6 6.3-6.3-4.6L12 24l-2.2-8.1-6.3 4.6 4.6-6.3L0 12l8.1-2.2L3.5 3.5l6.3 4.6z"/></svg>HETIC, porte ouverte</span></header>
+  <section class="hero">
+    <h1><span>Christmas</span> <span>AR Experience</span></h1>
+    <p class="lead">Mettez-vous face à la webcam : le bonnet, la barbe et les lunettes suivent votre visage. Votre humeur fait le reste.</p>
+    <div class="cta">
+      <button id="btn-start" class="btn primary">Démarrer l'expérience</button>
+      <button id="btn-camera" class="btn">Activer ma caméra</button>
+    </div>
+    <button id="btn-demo" class="link">Essayer sans caméra</button>
+    <p class="privacy">Votre image reste sur cet ordinateur : rien n'est envoyé ni enregistré. La caméra s'éteint quand vous quittez.</p>
+  </section>
+  <section class="try" aria-label="Ce que vous pouvez faire">
+    <p>Essayez sur Nicolas, notre mannequin</p>
+    <div class="try-row" id="home-try">
+      <button data-act="smile"><b>Souriez</b><span>la neige et les étoiles arrivent</span></button>
+      <button data-act="grimace"><b>Grimacez</b><span>l'orage éclate, le teint verdit</span></button>
+      <button data-act="costume"><b>Changez de costume</b><span>Père Noël, Mère Noël, sur mesure</span></button>
+    </div>
+  </section>
+</main>
+
+<div id="live" hidden>
+  <div class="top-left">
+    <div class="status glass" id="status"><i class="dot"></i><span id="status-text">Recherche du visage…</span><span class="bars" id="bars" title="Qualité du suivi"><i></i><i></i><i></i><i></i></span><span id="status-extra"></span></div>
+    <p class="hint" id="hint" role="status"></p>
+  </div>
+  <nav class="top-right glass" aria-label="Commandes">
+    <button id="b-sound" aria-label="Son" title="Son"><svg><use href="#i-sound"/></svg></button>
+    <button id="b-fx" aria-label="Effets" title="Effets visuels"><svg><use href="#i-snow"/></svg></button>
+    <button id="b-mirror" aria-label="Mode miroir" title="Mode miroir"><svg><use href="#i-mirror"/></svg></button>
+    <button id="b-full" aria-label="Plein écran" title="Plein écran (F)"><svg><use href="#i-full"/></svg></button>
+    <button id="b-settings" aria-label="Réglages" title="Réglages (R)" aria-expanded="false"><svg><use href="#i-sliders"/></svg></button>
+    <button id="b-quit" aria-label="Quitter et éteindre la caméra" title="Quitter et éteindre la caméra"><svg><use href="#i-exit"/></svg></button>
+  </nav>
+  <div id="cry" aria-live="polite"></div>
+  <div class="dock-wrap">
+    <div class="demo-bar glass" id="demo-bar" hidden><span>Mannequin</span><button data-demo="auto">Cycle</button><button data-demo="neutral">Neutre</button><button data-demo="smile">Sourire</button><button data-demo="grimace">Grimace</button></div>
+    <div class="scenes glass" id="scenes" hidden></div>
+    <div class="dock glass">
+      <div class="costumes" id="costumes" role="radiogroup" aria-label="Costume"></div>
+      <button id="b-photo" class="shutter" aria-label="Prendre une photo" title="Photo (espace)"><i></i><span>Photo</span></button>
+      <button id="b-scenes" class="scene-btn" aria-expanded="false"><svg><use href="#i-scene"/></svg><span>Décor</span></button>
+    </div>
+  </div>
+  <div id="count" aria-live="assertive"></div>
+</div>
+
+<aside id="panel" class="glass" aria-label="Réglages" hidden></aside>
+<div id="flash"></div>
+
+<dialog id="review">
+  <div class="review-body"><canvas id="review-canvas"></canvas>
+    <div class="review-side"><h2>Votre photo</h2><div id="frames" class="frames" role="radiogroup" aria-label="Cadre"></div><p id="review-info"></p>
+      <button class="btn primary" id="rv-save">Télécharger</button><button class="btn" id="rv-again">Refaire la photo</button><button class="link" id="rv-close">Fermer sans garder</button></div></div>
+</dialog>
+<dialog id="message"><h2 id="msg-title"></h2><p id="msg-text"></p><div class="cta" id="msg-actions"></div></dialog>
+<div id="toast" role="status"></div>
+<noscript>Cette application a besoin de JavaScript.</noscript>
+</body>
+</html>
