@@ -7,11 +7,12 @@ const KEY = 'christmas-ar:detecteur';
 export class FaceTracker {
   constructor() { this.delegate = null; this.ms = 0; this.rate = 0; this.busy = false; this.ready = false; this.maskReady = false; this.n = 0; this.jobs = new Map(); this.width = 640; }
   spawn() {
+    this.dead = null;
     this.worker = new Worker(new URL('./tracker.worker.js', import.meta.url));
     this.worker.onmessage = ({ data }) => { const j = this.jobs.get(data.id); this.jobs.delete(data.id); data.error ? j?.reject(new Error(data.error)) : j?.resolve(data.ok); };
-    this.worker.onerror = e => { for (const j of this.jobs.values()) j.reject(new Error(e.message || 'worker')); this.jobs.clear(); };
+    this.worker.onerror = e => { this.dead = new Error(e.message || 'Le détecteur ne démarre pas'); for (const j of this.jobs.values()) j.reject(this.dead); this.jobs.clear(); };
   }
-  call(type, payload = {}, transfer = []) { return new Promise((resolve, reject) => { const id = ++this.n; this.jobs.set(id, { resolve, reject }); this.worker.postMessage({ id, type, ...payload }, transfer); }); }
+  call(type, payload = {}, transfer = []) { if (this.dead) return Promise.reject(this.dead); return new Promise((resolve, reject) => { const id = ++this.n; this.jobs.set(id, { resolve, reject }); this.worker.postMessage({ id, type, ...payload }, transfer); }); }
   async grab(video) { const k = Math.min(1, this.width / video.videoWidth); return createImageBitmap(video, { resizeWidth: Math.round(video.videoWidth * k), resizeHeight: Math.round(video.videoHeight * k), resizeQuality: 'low' }); }
   async time(video, n = 7) { const t = []; for (let i = 0; i < n; i++) { const bitmap = await this.grab(video), r = await this.call('detect', { bitmap, ts: performance.now() }, [bitmap]); if (i > 1) t.push(r.ms); } return t.sort((a, b) => a - b)[t.length >> 1]; }
   async load(video, { software = false, progress } = {}) {

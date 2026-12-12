@@ -15,7 +15,7 @@ export class ModelLoader {
     const def = this.list.find(m => m.id === id); if (!def) throw new Error('Modèle inconnu');
     const r = await fetch(this.base + def.file); if (!r.ok) throw new Error(`Modèle 3D introuvable : ${def.file}`);
     const gltf = await new GLTFLoader().parseAsync(await r.arrayBuffer(), this.base), root = gltf.scene, hide = new Set((def.hide || []).map(n => n.replaceAll('.', '')));
-    root.traverse(o => { if (o.isMesh) { if (hide.has(o.name.replaceAll('.', ''))) o.visible = false; o.castShadow = !o.material.transparent; fadeable(o.material, fade); o.material.envMapIntensity = 1.2; } });
+    root.traverse(o => { if (o.isMesh) { if (hide.has(o.name.replaceAll('.', ''))) o.visible = false; o.castShadow = def.slot !== 'glasses' && !o.material.transparent; fadeable(o.material, fade); o.material.envMapIntensity = 1.2; } });
     const p = { width: 1, pivot: [.5, .5, .5], position: [0, 0, 0], rotation: [0, 0, 0], ...def.pose }, holder = new THREE.Group(), turn = new THREE.Group();
     turn.add(root); turn.rotation.set(...p.rotation.map(THREE.MathUtils.degToRad)); holder.add(turn); holder.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(holder, true), size = box.getSize(new THREE.Vector3()), s = p.width / size.x;

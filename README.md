@@ -100,4 +100,32 @@ python3 -m venv .venv && .venv/bin/pip install websockets pillow
 
 Les tests pilotent un vrai Chrome, avec une fausse webcam qui diffuse un portrait en mouvement.
 
-<!-- RESULTATS -->
+### Résultats du 12 décembre 2026 (conteneur Docker, Chrome, Intel i3-7100U / HD 620)
+
+55 vérifications réussies sur 55 :
+
+- accueil, les 4 costumes, ajout d'accessoires, couleurs, taille, 5 décors, 3 niveaux graphiques, miroir, effets, plein écran ;
+- sourire et grimace : transition progressive, orage, éclairs, retour exact au costume d'origine ;
+- webcam simulée : visage suivi, lunettes calées sur le nez, détourage, photo, 4 cadres, PNG, caméra éteinte en quittant ;
+- aucune requête vers l'extérieur, pas de fuite de mémoire GPU ;
+- pannes : caméra refusée, absente, occupée, débranchée ; détecteur inaccessible ; GLB introuvable ; WebGL absent ; rendu logiciel sans GPU.
+
+Firefox : le rendu et le détecteur démarrent sans erreur ; le reste n'y a pas été testé.
+
+### Performances mesurées
+
+| Situation | Affichage | Détection du visage |
+|---|---|---|
+| Mannequin, qualité équilibrée | 35 à 45 images/s | sans objet |
+| Webcam simulée, sur batterie, machine très chargée | 20 à 35 images/s | 2 à 6 par seconde |
+
+Ces mesures ont été prises dans un mauvais cas : processeur bridé sur batterie et déjà occupé à 90 % par d'autres programmes. La cible de 30 images/s **avec la webcam n'est donc pas vérifiée** ; refaites l'essai chargeur branché (Réglages > Image > Performances).
+
+### Limites connues
+
+- Aucun essai avec une vraie personne devant la webcam : le suivi a été testé sur un portrait en mouvement, et les grimaces sur le mannequin. Vérifiez la sensibilité sur place.
+- Le teint vert s'arrête au contour du visage : oreilles et cou gardent leur couleur.
+- Au-delà d'environ 45° de rotation, la précision du suivi baisse.
+- Le détourage peut laisser passer un peu d'arrière-plan entre le bras et le corps.
+- Un seul visage à la fois.
+- Sans WebGL 2, même logiciel, l'application affiche une explication mais ne peut pas fonctionner.

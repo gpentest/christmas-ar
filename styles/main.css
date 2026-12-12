@@ -78,7 +78,7 @@ dialog { margin: auto; max-width: min(520px, calc(100vw - 32px)); padding: 28px;
 @media (min-width: 900px) { body.panel-open .dock-wrap { right: calc(var(--panel) + 18px); } }
 @media (max-width: 760px) {
   #home { background: linear-gradient(0deg, rgb(6 20 15 / .94) 35%, rgb(6 20 15 / .35) 75%, transparent); } .hero { align-self: end; } .try-row { grid-template-columns: 1fr 1fr 1fr; } .try-row span { display: none; } .try-row b { font-size: 1rem; }
-  .dock { gap: 8px; padding: 8px 10px; } .costumes { gap: 0; } .costumes button { width: 58px; font-size: .72rem; } .costumes img { width: 42px; height: 42px; } .shutter i { width: 50px; height: 50px; } .scene-btn { width: 48px; }
+  .dock { gap: 8px; padding: 8px 10px; } .costumes { gap: 0; } .costumes button { width: 58px; font-size: .7rem; letter-spacing: -.02em; white-space: nowrap; } .costumes img { width: 42px; height: 42px; } .shutter i { width: 50px; height: 50px; } .scene-btn { width: 48px; }
   .top-left { top: 76px; } #panel { left: 10px; right: 10px; width: auto; top: 46vh; bottom: 10px; z-index: 9; } .review-body { grid-template-columns: 1fr; } #review { overflow: auto; } #review-canvas { max-height: 52vh; }
 }
 @media (max-height: 640px) { .try { display: none; } }

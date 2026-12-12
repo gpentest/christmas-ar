@@ -46,6 +46,9 @@ class Chrome:
             await asyncio.sleep(.15)
         raise TimeoutError(code)
     async def click(self, sel): return await self.js(f"document.querySelector({json.dumps(sel)}).click()")
+    async def souris(self, sel):
+        x, y = await self.js(f"(()=>{{const b=document.querySelector({json.dumps(sel)}).getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}})()")
+        for t in ("mousePressed", "mouseReleased"): await self.cmd("Input.dispatchMouseEvent", type=t, x=x, y=y, button="left", clickCount=1)
     async def shot(self, path, clip=None):
         r = await self.cmd("Page.captureScreenshot", format="jpeg", quality=88, **({"clip": {**clip, "scale": 1}} if clip else {})); open(path, "wb").write(base64.b64decode(r["data"]))
     async def __aexit__(self, *a):

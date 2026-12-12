@@ -34,7 +34,7 @@ async def demo():
         for b in ("village", "atelier", "paysage", "cheminee", "studio"): await c.js(f"{A}.set('background','{b}')"); await asyncio.sleep(1.5); check(f"décor {b}", await c.js(f"{A}.scene.u.uBgOn.value") > .8)
         for q in ("eco", "balanced", "high"): await c.js(f"{A}.set('quality','{q}')"); await asyncio.sleep(1.5); check(f"qualité {q}", True, await c.js(f"{A}.scene.renderer.domElement.width+'×'+{A}.scene.renderer.domElement.height"))
         await c.click("#b-mirror"); check("miroir désactivé", not await c.js("document.body.classList.contains('mirror')")); await c.click("#b-mirror"); await c.click("#b-fx"); await asyncio.sleep(4); check("effets coupés", not await c.js(f"{A}.snow.visible")); await c.click("#b-fx")
-        await c.click("#b-full"); await asyncio.sleep(1); check("plein écran", await c.js("!!document.fullscreenElement")); await c.js("document.exitFullscreen()")
+        await c.souris("#b-full"); await asyncio.sleep(3); check("plein écran", await c.js("!!document.fullscreenElement"), await c.js("document.getElementById('toast').classList.contains('on')?document.getElementById('toast').textContent:''")); await c.js("document.fullscreenElement&&document.exitFullscreen()")
         g0 = await c.js(f"{A}.scene.renderer.info.memory.geometries+{A}.scene.renderer.info.memory.textures")
         for k in ("mrs", "grumpy", "custom", "santa") * 3: await c.js(f"{A}.set('costume','{k}')"); await asyncio.sleep(.3)
         for b in ("village", "studio", "none") * 3: await c.js(f"{A}.set('background','{b}')"); await asyncio.sleep(.5)
@@ -62,11 +62,11 @@ async def camera():
 
 async def erreurs():
     print("— Pannes simulées")
-    async def titre(c): await c.until("document.getElementById('message').open", 30); return await c.js("document.getElementById('msg-title').textContent")
+    async def titre(c): await c.until("document.getElementById('message')?.open", 30); return await c.js("document.getElementById('msg-title').textContent")
     async with Chrome(URL, deny=True) as c: await pret(c); await c.click("#btn-start"); check("permission refusée", await titre(c) == "Caméra refusée"); await vue(c, "e_refus"); await c.js("[...document.querySelectorAll('#msg-actions button')][1].click()"); await asyncio.sleep(.5); check("repli « sans caméra »", await c.js(f"{A}.screen==='live'&&{A}.sourceKind==='demo'"))
     async with Chrome(URL, camera="none") as c: await pret(c); await c.js("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('x','NotFoundError'))"); await c.click("#btn-start"); check("aucune webcam", await titre(c) == "Aucune caméra trouvée")
     async with Chrome(URL, camera="none") as c: await pret(c); await c.js("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('x','NotReadableError'))"); await c.click("#btn-start"); check("caméra occupée", await titre(c) == "Caméra déjà utilisée")
-    async with Chrome(URL, camera=CAM) as c: await pret(c); await c.cmd("Network.setBlockedURLs", urls=["*face_landmarker.task*", "*vision_bundle*", "*tracker.worker*"]); await c.click("#btn-start"); t = await titre(c); check("MediaPipe inaccessible", t == "Détecteur de visage indisponible", t)
+    async with Chrome(URL, camera=CAM) as c: await pret(c); await c.js("(()=>{const W=Worker;window.Worker=class extends W{constructor(){super('/absent.js')}}})()"); await c.click("#btn-start"); t = await titre(c); check("MediaPipe inaccessible", t == "Détecteur de visage indisponible", t)
     async with Chrome(URL, no_webgl=True) as c: check("WebGL absent", await titre(c) == "Affichage 3D indisponible")
     async with Chrome(URL + "?demo=1", gpu=False, size=(960, 540)) as c: await pret(c); await asyncio.sleep(6); check("rendu logiciel sans GPU", await c.js(f"{A}.scene.software&&{A}.level==='eco'"), await c.js(f"Math.round({A}.fps)+' images/s'"))
 

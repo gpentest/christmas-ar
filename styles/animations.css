@@ -4,7 +4,7 @@
 #home h1 span, #home .lead, #home .cta, #home .link, #home .privacy, #home .try { animation: monte .9s cubic-bezier(.2, .8, .2, 1) both; }
 #home h1 span:nth-child(2) { animation-delay: .1s; } #home .lead { animation-delay: .22s; } #home .cta { animation-delay: .32s; } #home .link, #home .privacy { animation-delay: .42s; } #home .try { animation-delay: .55s; }
 @keyframes monte { from { opacity: 0; translate: 0 26px; } }
-#cry { position: absolute; left: 0; right: 0; top: 9%; text-align: center; font: 700 clamp(2.6rem, 8vw, 6.4rem)/1 Fraunces, serif; font-style: italic; pointer-events: none !important; color: var(--neige); -webkit-text-stroke: .13em var(--rouge); paint-order: stroke fill; opacity: 0; }
+#cry { position: absolute; left: 0; right: 0; bottom: 190px; text-align: center; font: 700 clamp(2.6rem, 8vw, 6.4rem)/1 Fraunces, serif; font-style: italic; pointer-events: none !important; color: var(--neige); -webkit-text-stroke: .13em var(--rouge); paint-order: stroke fill; opacity: 0; }
 #cry.joy { animation: cri 2.6s cubic-bezier(.2, 1.5, .4, 1) both; } #cry.grumpy { -webkit-text-stroke-color: #1c2a10; color: #b9dd7a; animation: cri 2.2s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes cri { 0% { opacity: 0; scale: .4; rotate: -9deg; } 18% { opacity: 1; scale: 1; rotate: -3deg; } 78% { opacity: 1; scale: 1.03; rotate: -2deg; } 100% { opacity: 0; scale: 1.08; rotate: -2deg; } }
 #count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none !important; font: 600 min(46vh, 60vw)/1 Fraunces, serif; color: var(--neige); text-shadow: 0 10px 60px rgb(0 0 0 / .5); opacity: 0; } #count.on { animation: decompte 1s ease-out both; }
